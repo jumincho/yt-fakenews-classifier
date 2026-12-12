@@ -4,6 +4,10 @@ Word uni- and bigrams with sublinear term frequency feed an L2-regularised logis
 regression (hyper-parameters in :class:`ytfakenews.config.BaselineConfig`). It trains
 in seconds on a CPU and is the default model of the CLI. The fitted scikit-learn
 pipeline is saved as ``model.joblib``.
+
+Because the model is linear, every score can be taken apart: :meth:`BaselineClassifier.explain`
+lists the n-grams of a text that move it most towards FAKE or REAL, and
+:mod:`ytfakenews.web` exports the weights so a browser can score text without Python.
 """
 
 from __future__ import annotations
@@ -11,7 +15,7 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +35,7 @@ from ytfakenews.evaluation import evaluate_splits
 __all__ = [
     "MODEL_FILE",
     "BaselineClassifier",
+    "Cue",
     "build_pipeline",
     "train_baseline",
 ]
@@ -38,6 +43,37 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 MODEL_FILE = "model.joblib"
+
+
+def _logistic_regression(config: BaselineConfig) -> LogisticRegression:
+    """L2 logistic regression with the newton-cg solver.
+
+    scikit-learn 1.10 deprecated ``C`` in favour of ``alpha = 1 / C`` and the liblinear
+    solver. Older releases only know ``C``, so the strength is passed in whichever form
+    the installed version understands and the fitted model is the same.
+    """
+    strength: dict[str, float] = (
+        {"alpha": config.alpha}
+        if "alpha" in LogisticRegression().get_params()
+        else {"C": 1.0 / config.alpha}
+    )
+    return LogisticRegression(
+        **strength,
+        solver="newton-cg",
+        tol=config.tol,
+        max_iter=config.max_iter,
+        random_state=config.seed,
+    )
+
+
+@dataclass(frozen=True)
+class Cue:
+    """An n-gram of a text and how much it moved the text's log-odds towards FAKE."""
+
+    ngram: str
+    count: int
+    weight: float
+    """Positive pushes towards FAKE, negative towards REAL."""
 
 
 def build_pipeline(config: BaselineConfig | None = None) -> Pipeline:
@@ -55,15 +91,7 @@ def build_pipeline(config: BaselineConfig | None = None) -> Pipeline:
                     strip_accents="unicode",
                 ),
             ),
-            (
-                "logreg",
-                LogisticRegression(
-                    C=config.c,
-                    solver="liblinear",
-                    max_iter=config.max_iter,
-                    random_state=config.seed,
-                ),
-            ),
+            ("logreg", _logistic_regression(config)),
         ]
     )
 
@@ -104,6 +132,29 @@ class BaselineClassifier:
             "FAKE": [[str(vocabulary[i]), round(float(weights[i]), 3)] for i in order[::-1][:n]],
             "REAL": [[str(vocabulary[i]), round(float(weights[i]), 3)] for i in order[:n]],
         }
+
+    def explain(self, text: str, n: int = 10) -> dict[str, list[Cue]]:
+        """The ``n`` n-grams of ``text`` that push its score most towards each label.
+
+        A cue's weight is its TF-IDF value in ``text`` times the model's coefficient, so
+        the weights of all n-grams plus the intercept add up to the text's log-odds of
+        FAKE. Pass the cleaned text (:func:`ytfakenews.text.clean_text`) for transcripts.
+        """
+        tfidf = self.pipeline.named_steps["tfidf"]
+        coef = self.pipeline.named_steps["logreg"].coef_[0]
+        vector = tfidf.transform([text])
+        counts = tfidf.build_analyzer()(text)
+        names = tfidf.get_feature_names_out()
+        tally: dict[str, int] = {}
+        for gram in counts:
+            tally[gram] = tally.get(gram, 0) + 1
+        cues = [
+            Cue(str(names[i]), tally.get(str(names[i]), 0), float(value * coef[i]))
+            for i, value in zip(vector.indices, vector.data, strict=True)
+        ]
+        fake = sorted((c for c in cues if c.weight > 0), key=lambda c: -c.weight)[:n]
+        real = sorted((c for c in cues if c.weight < 0), key=lambda c: c.weight)[:n]
+        return {"FAKE": fake, "REAL": real}
 
     def save(self, directory: str | Path) -> Path:
         """Write ``model.joblib`` into ``directory`` (created if needed)."""

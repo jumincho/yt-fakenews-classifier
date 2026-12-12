@@ -41,7 +41,7 @@ def test_python_m_ytfakenews_runs_the_cli() -> None:
     [
         ([], "COMMAND"),
         (["train"], "baseline"),
-        (["train", "baseline"], "--C"),
+        (["train", "baseline"], "--alpha"),
         (["evaluate"], "--chunked"),
         (["predict"], "--text"),
         (["transcribe"], "--captions"),

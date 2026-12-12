@@ -10,11 +10,14 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from ytfakenews.asr import Transcript, TranscriptFiles
+    from ytfakenews.models.baseline import Cue
     from ytfakenews.predict import Prediction
 
 __all__ = [
+    "cues_info",
     "describe_transcript",
     "format_confusion_matrix",
+    "format_cues",
     "format_metrics_table",
     "format_prediction",
     "format_training_metrics",
@@ -113,4 +116,21 @@ def format_prediction(prediction: Prediction, model_dir: Path, backend: str) -> 
             f"{chunk.p_fake:>7.3f}  {chunk.preview}"
             for chunk in prediction.chunks
         ]
+    return "\n".join(lines)
+
+
+def cues_info(cues: dict[str, list[Cue]]) -> dict[str, list[dict[str, Any]]]:
+    """The ``explanation`` entry of the JSON output."""
+    return {label: [asdict(cue) for cue in items] for label, items in cues.items()}
+
+
+def format_cues(cues: dict[str, list[Cue]]) -> str:
+    """Two columns of n-grams: what pushed the text towards FAKE and towards REAL."""
+    fake, real = cues["FAKE"], cues["REAL"]
+    width = max([len(cue.ngram) for cue in fake] + [len("towards FAKE")]) + 2
+    lines = [f"{'towards FAKE':<{width}}{'weight':>7}     {'towards REAL':<{width}}{'weight':>7}"]
+    for row in range(max(len(fake), len(real))):
+        left = f"{fake[row].ngram:<{width}}{fake[row].weight:>+7.3f}" if row < len(fake) else ""
+        right = f"{real[row].ngram:<{width}}{real[row].weight:>+7.3f}" if row < len(real) else ""
+        lines.append(f"{left:<{width + 7}}     {right}".rstrip())
     return "\n".join(lines)

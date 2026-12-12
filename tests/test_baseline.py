@@ -63,7 +63,7 @@ def test_load_errors(tmp_path: Path) -> None:
 
 def test_train_baseline_writes_model_metrics_and_manifest(news_zip: Path, tmp_path: Path) -> None:
     out = tmp_path / "baseline"
-    config = BaselineConfig(c=4.0, min_df=2, seed=1)
+    config = BaselineConfig(alpha=0.25, min_df=2, seed=1)
     metrics = train_baseline(news_zip, out, config=config)
 
     assert sorted(path.name for path in out.iterdir()) == [
@@ -78,6 +78,22 @@ def test_train_baseline_writes_model_metrics_and_manifest(news_zip: Path, tmp_pa
 
     manifest = read_manifest(out)
     assert manifest.backend == "baseline"
-    assert manifest.config["c"] == 4.0
+    assert manifest.config["alpha"] == 0.25
     assert manifest.data["split"]["seed"] == 42
     assert manifest.environment["scikit-learn"] == sklearn.__version__
+
+
+def test_explain_adds_up_to_the_log_odds(
+    fitted: tuple[BaselineClassifier, pd.DataFrame],
+) -> None:
+    model, test = fitted
+    text = test["text"].iloc[0]
+    cues = model.explain(text, n=10_000)
+    assert cues["FAKE"] or cues["REAL"]
+    assert all(cue.weight > 0 and cue.count > 0 for cue in cues["FAKE"])
+    assert all(cue.weight < 0 and cue.count > 0 for cue in cues["REAL"])
+    total = sum(cue.weight for cue in cues["FAKE"] + cues["REAL"])
+    log_odds = model.pipeline.decision_function([text])[0]
+    intercept = model.pipeline.named_steps["logreg"].intercept_[0]
+    assert total + intercept == pytest.approx(log_odds)
+    assert len(model.explain(text, n=2)["FAKE"]) <= 2

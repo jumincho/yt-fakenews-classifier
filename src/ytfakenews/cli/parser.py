@@ -20,6 +20,7 @@ from ytfakenews.config import (
     DEFAULT_BASELINE_DIR,
     DEFAULT_DATA_PATH,
     DEFAULT_TRANSFORMER_DIR,
+    DEFAULT_WEB_MODEL_DIR,
     BaselineConfig,
     SplitConfig,
     TransformerConfig,
@@ -45,6 +46,8 @@ examples:
   ytfakenews transcribe "https://www.youtube.com/watch?v=VIDEO_ID" --captions
   ytfakenews predict examples/transcript_local_news.txt
   ytfakenews predict --text "Officials confirmed the figures on Tuesday." --json
+  ytfakenews predict examples/transcript_sensational.txt --explain
+  ytfakenews export-web
 
 Run `ytfakenews COMMAND --help` for the options of a command.
 """
@@ -163,6 +166,16 @@ def _add_classification_options(parser: argparse.ArgumentParser) -> None:
         metavar="P",
         help="label FAKE when the mean P(fake) is at least P (default: %(default)s)",
     )
+    group.add_argument(
+        "--explain",
+        type=_int_at_least(1),
+        nargs="?",
+        const=10,
+        default=None,
+        metavar="N",
+        help="also list the N n-grams that pushed the text most towards each label "
+        "(baseline only, N defaults to 10)",
+    )
 
 
 def _add_device_option(parser: argparse.ArgumentParser, *, help_text: str) -> None:
@@ -252,11 +265,10 @@ def _add_train_parser(
     )
     model = baseline.add_argument_group("model")
     model.add_argument(
-        "--C",
-        dest="c",
+        "--alpha",
         type=_positive_float,
-        default=_BASELINE.c,
-        help="inverse regularisation strength (default: %(default)s)",
+        default=_BASELINE.alpha,
+        help="L2 regularisation strength, 1/C in older scikit-learn (default: %(default)s)",
     )
     model.add_argument(
         "--min-df",
@@ -485,6 +497,36 @@ def _add_run_parser(
     run.set_defaults(handler=commands.run, usage_error=run.error)
 
 
+def _add_export_web_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+    common: argparse.ArgumentParser,
+) -> None:
+    export = subparsers.add_parser(
+        "export-web",
+        parents=[common],
+        help="export a baseline model for the browser demo",
+        description=(
+            "Write a trained baseline model as model.json, vocab.txt and weights.bin, which "
+            "the browser engine in web/ reads to score text without Python."
+        ),
+    )
+    export.add_argument(
+        "--model",
+        type=Path,
+        default=DEFAULT_BASELINE_DIR,
+        metavar="DIR",
+        help="trained baseline model directory (default: %(default)s)",
+    )
+    export.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_WEB_MODEL_DIR,
+        metavar="DIR",
+        help="where to write the files (default: %(default)s)",
+    )
+    export.set_defaults(handler=commands.export_web, usage_error=export.error)
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser of the ``ytfakenews`` command."""
     common = argparse.ArgumentParser(add_help=False)
@@ -509,4 +551,5 @@ def build_parser() -> argparse.ArgumentParser:
     _add_evaluate_parser(subparsers, common)
     _add_predict_parser(subparsers, common)
     _add_run_parser(subparsers, common)
+    _add_export_web_parser(subparsers, common)
     return parser

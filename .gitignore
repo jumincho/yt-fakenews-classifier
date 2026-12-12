@@ -39,3 +39,7 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Browser demo: the exported model and the built site
+/web/model/
+/_site/
