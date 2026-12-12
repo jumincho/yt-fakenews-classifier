@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +54,7 @@ TRICKY = [
 ]
 
 
-def _run(model_dir: Path, texts: list[str], files: list[tuple[str, str]] = ()) -> Any:
+def _run(model_dir: Path, texts: list[str], files: Sequence[tuple[str, str]] = ()) -> Any:
     request = {"model_dir": str(model_dir), "texts": texts, "files": list(files)}
     result = subprocess.run(
         [str(NODE), str(HARNESS)],
