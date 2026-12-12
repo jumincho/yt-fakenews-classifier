@@ -77,7 +77,7 @@ dev = [
 ytfakenews = "ytfakenews.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/jumincho/yt-fakenews-classifier"
+Homepage = "https://jumincho.github.io/yt-fakenews-classifier/"
 Source = "https://github.com/jumincho/yt-fakenews-classifier"
 Issues = "https://github.com/jumincho/yt-fakenews-classifier/issues"
 
