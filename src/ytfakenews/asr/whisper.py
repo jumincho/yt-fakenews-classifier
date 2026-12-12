@@ -50,7 +50,7 @@ def transcribe(
 ) -> Transcript:
     """Transcribe an audio or video file with faster-whisper.
 
-    ``language`` is the spoken language (ISO 639-1, e.g. ``"en"``); ``None`` lets
+    ``language`` is the spoken language (ISO 639-1, e.g. ``"en"``). ``None`` lets
     Whisper detect it. With ``translate=True`` Whisper translates the speech to
     English. The Silero voice-activity filter is on by default, which skips silence
     and music and reduces hallucinated text.

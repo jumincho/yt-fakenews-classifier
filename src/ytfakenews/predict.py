@@ -6,7 +6,7 @@ A transcript can be much longer than what a model handles well (or was trained o
 the window probabilities as ``P(fake)``. The label is ``FAKE`` when that mean is at
 least the threshold (0.5 by default). The mean treats every part of the transcript
 equally, so one sensational passage in a long, sober video moves the verdict only in
-proportion to its length; the per-chunk scores are returned so such passages are
+proportion to its length. The per-chunk scores are returned so such passages are
 still visible.
 """
 
@@ -44,7 +44,7 @@ _PREVIEW_WORDS = 12
 
 @dataclass(frozen=True)
 class ChunkScore:
-    """Score of one word window; ``start_word``/``end_word`` index the cleaned text."""
+    """Score of one word window. ``start_word``/``end_word`` index the cleaned text."""
 
     index: int
     start_word: int
@@ -91,7 +91,7 @@ def classify_texts(
     threshold: float = DEFAULT_THRESHOLD,
     clean: bool = True,
 ) -> list[Prediction]:
-    """Classify several texts; all chunks are scored in a single batch.
+    """Classify several texts. All chunks are scored in a single batch.
 
     Raises :class:`~ytfakenews.errors.EmptyTextError` (a :class:`ValueError`) if a text
     has no words left after cleaning.
@@ -104,7 +104,7 @@ def classify_texts(
         words = (clean_text(text) if clean else text).split()
         if not words:
             which = "the text" if len(texts) == 1 else f"text #{position}"
-            raise EmptyTextError(f"{which} is empty after cleaning; nothing to classify")
+            raise EmptyTextError(f"{which} is empty after cleaning. Nothing to classify")
         spans = chunk_spans(len(words), max_words=chunk_words, overlap=overlap)
         documents.append((words, spans))
         chunks.extend(" ".join(words[start:end]) for start, end in spans)
@@ -154,7 +154,7 @@ def classify_text(
     threshold: float = DEFAULT_THRESHOLD,
     clean: bool = True,
 ) -> Prediction:
-    """Classify one text (typically a transcript); see the module docstring."""
+    """Classify one text (typically a transcript). See the module docstring."""
     (prediction,) = classify_texts(
         [text],
         classifier,

@@ -28,7 +28,7 @@ __all__ = [
 
 
 def print_json(payload: Any) -> None:
-    """Print ``payload`` as indented JSON; non-ASCII text (transcripts!) stays readable."""
+    """Print ``payload`` as indented JSON. Non-ASCII text (transcripts!) stays readable."""
     print(json.dumps(payload, indent=2, ensure_ascii=False))
 
 
@@ -107,7 +107,7 @@ def format_prediction(prediction: Prediction, model_dir: Path, backend: str) -> 
         f"{prediction.label}  P(fake) = {prediction.p_fake:.3f}  "
         f"(threshold {prediction.threshold:.2f}, mean over {prediction.n_chunks} "
         f"chunk{'s' if prediction.n_chunks != 1 else ''})",
-        f"model: {model_dir.as_posix()} ({backend}); input: {prediction.n_words:,} words",
+        f"model: {model_dir.as_posix()} ({backend}), input: {prediction.n_words:,} words",
     ]
     if prediction.n_chunks > 1:
         lines += ["", f"{'chunk':>5}  {'words':<13}{'P(fake)':>7}  preview"]

@@ -235,7 +235,7 @@ def test_evaluate_reports_articles_without_words(
     code, _, err = run_cli(capsys, "evaluate", *args)
     assert code == 1
     assert "warning: " in err  # not the dataset the model was trained on
-    assert err.strip().endswith("is empty after cleaning; nothing to classify")
+    assert err.strip().endswith("is empty after cleaning. Nothing to classify")
 
 
 # -------------------------------------------------------- transcribe and run (mocked)

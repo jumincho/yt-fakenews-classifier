@@ -42,8 +42,8 @@ class VideoInfo:
 class Transcript:
     """Timed transcript segments plus where they came from.
 
-    ``source`` is ``"whisper"`` or ``"captions"``; ``language`` is the language of the
-    text (``"en"`` after Whisper translation); ``details`` records the Whisper model and
+    ``source`` is ``"whisper"`` or ``"captions"``. ``language`` is the language of the
+    text (``"en"`` after Whisper translation). ``details`` records the Whisper model and
     detected language, or the caption track and whether it is manual, automatic or
     machine-translated.
     """

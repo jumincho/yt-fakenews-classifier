@@ -97,7 +97,7 @@ def build_pipeline(config: BaselineConfig | None = None) -> Pipeline:
 
 
 class BaselineClassifier:
-    """A fitted TF-IDF + logistic-regression pipeline; implements ``Classifier``."""
+    """A fitted TF-IDF + logistic-regression pipeline. Implements ``Classifier``."""
 
     backend = "baseline"
 
@@ -161,7 +161,7 @@ class BaselineClassifier:
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
         tfidf = self.pipeline.named_steps["tfidf"]
-        # Older scikit-learn keeps every pruned term for introspection; inference does
+        # Older scikit-learn keeps every pruned term for introspection. Inference does
         # not need it and it can dominate the file size.
         if getattr(tfidf, "stop_words_", None) is not None:
             tfidf.stop_words_ = None

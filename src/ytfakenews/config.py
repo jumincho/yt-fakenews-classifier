@@ -84,7 +84,7 @@ class TransformerConfig:
     max_length: int = 512
     """Tokens per input, including the special tokens."""
     head_tokens: int = 128
-    """Tokens kept from the start of a long text; the rest of the budget goes to its end."""
+    """Tokens kept from the start of a long text. The rest of the budget goes to its end."""
     epochs: float = 4.0
     batch_size: int = 8
     grad_accum_steps: int = 2
@@ -96,8 +96,8 @@ class TransformerConfig:
     """Stop after this many evaluations (epochs) without a better validation F1."""
     seed: int = 42
     fp16: bool | None = None
-    """Mixed precision; ``None`` enables it whenever a CUDA GPU is used."""
+    """Mixed precision. ``None`` enables it whenever a CUDA GPU is used."""
     max_train_samples: int | None = None
-    """Train on a random subset (for quick experiments); validation/test stay complete."""
+    """Train on a random subset (for quick experiments). Validation/test stay complete."""
     cpu: bool = False
     """Train on the CPU even if a GPU is available."""

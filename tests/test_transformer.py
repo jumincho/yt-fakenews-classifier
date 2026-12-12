@@ -1,4 +1,4 @@
-"""Transformer backend: pure helpers always run; the smoke test needs the extra.
+"""Transformer backend: pure helpers always run. The smoke test needs the extra.
 
 The smoke test builds a tiny, randomly initialised BERT and a word-level tokenizer
 trained on the fly, so it runs fully offline in seconds on a CPU. It checks that the

@@ -56,7 +56,7 @@ class CleaningStats:
 
 @dataclass(frozen=True)
 class Splits:
-    """The three data splits; each frame has ``id``, ``title``, ``text`` and ``label``."""
+    """The three data splits. Each frame has ``id``, ``title``, ``text`` and ``label``."""
 
     train: pd.DataFrame
     val: pd.DataFrame
@@ -65,7 +65,7 @@ class Splits:
     def get(self, name: str) -> pd.DataFrame:
         """Return a split by name: ``train``, ``val`` or ``test``."""
         if name not in ("train", "val", "test"):
-            raise ValueError(f"unknown split {name!r}; expected 'train', 'val' or 'test'")
+            raise ValueError(f"unknown split {name!r}. Expected 'train', 'val' or 'test'")
         frame: pd.DataFrame = getattr(self, name)
         return frame
 
@@ -102,8 +102,8 @@ def clean_dataset(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningStats]:
 
     Steps, in order:
 
-    1. Lower-case and strip column names; the unnamed index column becomes ``id``.
-    2. Strip whitespace from ``title`` and ``text``; map labels (case-insensitive)
+    1. Lower-case and strip column names. The unnamed index column becomes ``id``.
+    2. Strip whitespace from ``title`` and ``text``. Map labels (case-insensitive)
        ``REAL`` -> 0 and ``FAKE`` -> 1. Any other label is an error.
     3. Drop rows whose ``text`` is empty.
     4. Drop every copy of a ``text`` that occurs with both labels (none in the bundled
@@ -128,7 +128,7 @@ def clean_dataset(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningStats]:
     labels = df["label"].astype(str).str.strip().str.upper()
     unknown = sorted(set(labels) - set(LABEL2ID))
     if unknown:
-        raise DatasetError(f"unknown label value(s) {unknown}; expected REAL or FAKE")
+        raise DatasetError(f"unknown label value(s) {unknown}. Expected REAL or FAKE")
     df["label"] = labels.map(LABEL2ID).astype(int)
     rows_read = len(df)
 
@@ -156,10 +156,10 @@ def clean_dataset(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningStats]:
 
 
 def load_dataset(path: str | Path = DEFAULT_DATA_PATH) -> tuple[pd.DataFrame, CleaningStats]:
-    """Read and clean the dataset; see :func:`clean_dataset` for the rules."""
+    """Read and clean the dataset. See :func:`clean_dataset` for the rules."""
     df, stats = clean_dataset(read_raw_dataset(path))
     logger.info(
-        "Loaded %d rows from %s: dropped %d empty, %d conflicting and %d duplicate texts; "
+        "Loaded %d rows from %s: dropped %d empty, %d conflicting and %d duplicate texts. "
         "kept %d (REAL %d, FAKE %d)",
         stats.rows_read,
         path,
@@ -176,7 +176,7 @@ def load_dataset(path: str | Path = DEFAULT_DATA_PATH) -> tuple[pd.DataFrame, Cl
 def split_dataset(df: pd.DataFrame, config: SplitConfig | None = None) -> Splits:
     """Deterministic stratified train/validation/test split (80/10/10 by default).
 
-    The validation and test sets each get ``round(fraction * len(df))`` rows; the
+    The validation and test sets each get ``round(fraction * len(df))`` rows. The
     test set is drawn first, then the validation set from the remainder.
     """
     config = config or SplitConfig()
@@ -201,7 +201,7 @@ def split_dataset(df: pd.DataFrame, config: SplitConfig | None = None) -> Splits
 def prepare_splits(
     path: str | Path = DEFAULT_DATA_PATH, config: SplitConfig | None = None
 ) -> tuple[Splits, dict[str, Any]]:
-    """Load, clean and split the dataset; also return provenance to store with a model."""
+    """Load, clean and split the dataset. Also return provenance to store with a model."""
     config = config or SplitConfig()
     df, stats = load_dataset(path)
     splits = split_dataset(df, config)

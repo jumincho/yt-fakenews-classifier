@@ -203,7 +203,7 @@ def _add_transcription_options(parser: argparse.ArgumentParser) -> None:
     group.add_argument(
         "--language",
         metavar="CODE",
-        help="spoken language for Whisper, e.g. en or ko (default: detect); with "
+        help="spoken language for Whisper, e.g. en or ko (default: detect). With "
         "--captions the caption language (default: en)",
     )
     group.add_argument(
@@ -366,7 +366,7 @@ def _add_train_parser(
         type=_int_at_least(0),
         default=_TRANSFORMER.head_tokens,
         metavar="N",
-        help="tokens kept from the start of a long text; the rest come from its end "
+        help="tokens kept from the start of a long text. The rest come from its end "
         "(default: %(default)s)",
     )
     fine_tuning.add_argument(
@@ -398,7 +398,7 @@ def _add_evaluate_parser(
         description=(
             "Re-create the split a model was trained with (seed and fractions come from "
             "its manifest) and report metrics on one split. By default every article is "
-            "scored as one document; --chunked scores it through the same clean -> chunk "
+            "scored as one document. --chunked scores it through the same clean -> chunk "
             "-> average path that transcripts take."
         ),
     )
@@ -442,7 +442,7 @@ def _add_predict_parser(
         parents=[common],
         help="classify a transcript file or a text",
         description=(
-            "Classify a transcript (.txt, .srt or .vtt; '-' reads standard input) or a "
+            "Classify a transcript (.txt, .srt or .vtt, '-' reads standard input) or a "
             "text given with --text."
         ),
     )

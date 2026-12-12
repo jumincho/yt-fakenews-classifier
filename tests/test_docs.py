@@ -102,7 +102,7 @@ def _github_anchor(heading: str) -> str:
 
 
 def _anchors(markdown: str) -> set[str]:
-    """Return the anchors of the headings in ``markdown``; repeats get -1, -2, ..."""
+    """Return the anchors of the headings in ``markdown``. Repeats get -1, -2, ..."""
     anchors: set[str] = set()
     seen: Counter[str] = Counter()
     for line in _prose_lines(markdown):

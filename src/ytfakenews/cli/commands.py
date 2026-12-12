@@ -2,7 +2,7 @@
 
 Every handler returns the exit code. Errors the user can fix raise
 :class:`~ytfakenews.errors.YTFakeNewsError`, which :func:`ytfakenews.cli.main` prints as
-one line; options that contradict each other are reported like any other argument
+one line. Options that contradict each other are reported like any other argument
 error, with the usage and exit code 2. Modules that import pandas, scikit-learn or an
 optional extra are imported inside the handlers, so the CLI starts quickly.
 """
@@ -311,7 +311,7 @@ def _check_chunking(args: argparse.Namespace) -> None:
 
 def _check_transcription_options(args: argparse.Namespace) -> None:
     if args.captions and args.translate:
-        _usage_error(args, "--translate applies to Whisper; it cannot be combined with --captions")
+        _usage_error(args, "--translate applies to Whisper. It cannot be combined with --captions")
 
 
 def _read_input_text(args: argparse.Namespace) -> str:

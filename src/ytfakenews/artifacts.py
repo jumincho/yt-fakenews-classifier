@@ -7,7 +7,7 @@ statistics and split) and the Python and library versions. Only a directory with
 manifest is a model, and :func:`save_model_dir` writes the manifest last.
 
 ``FORMAT_VERSION`` only changes when old and new code can no longer read each other's
-model directories; an optional new manifest field, such as ``environment``, keeps it.
+model directories. An optional new manifest field, such as ``environment``, keeps it.
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ class Manifest:
     config: dict[str, Any] = field(default_factory=dict)
     data: dict[str, Any] = field(default_factory=dict)
     environment: dict[str, str] = field(default_factory=dict)
-    """Python and library versions at training time; empty for older models."""
+    """Python and library versions at training time. Empty for older models."""
     format_version: int = FORMAT_VERSION
 
 
@@ -108,7 +108,7 @@ def save_model_dir(
 ) -> Path:
     """Write a complete model directory and return its path.
 
-    ``write_model(directory)`` saves the backend's own files; ``metrics.json`` and then
+    ``write_model(directory)`` saves the backend's own files. ``metrics.json`` and then
     ``manifest.json`` follow. The manifest of an earlier model in the same directory is
     deleted before anything is written, so an interrupted run never leaves a manifest
     next to files it does not describe.
@@ -148,7 +148,7 @@ def read_manifest(directory: str | Path) -> Manifest:
     if payload.get("format_version") != FORMAT_VERSION:
         raise ModelLoadError(
             f"{path} has format_version {payload.get('format_version')!r}, expected "
-            f"{FORMAT_VERSION}; retrain the model with this version of ytfakenews"
+            f"{FORMAT_VERSION}. Retrain the model with this version of ytfakenews"
         )
     backend = payload.get("backend")
     if not isinstance(backend, str) or not backend:
