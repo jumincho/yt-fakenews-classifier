@@ -15,6 +15,7 @@ __all__ = [
     "DEFAULT_BASELINE_DIR",
     "DEFAULT_DATA_PATH",
     "DEFAULT_TRANSFORMER_DIR",
+    "DEFAULT_WEB_MODEL_DIR",
     "BaselineConfig",
     "SplitConfig",
     "TransformerConfig",
@@ -29,6 +30,9 @@ DEFAULT_BASELINE_DIR = Path("models") / "baseline"
 
 DEFAULT_TRANSFORMER_DIR = Path("models") / "transformer"
 """Where ``train transformer`` saves its model."""
+
+DEFAULT_WEB_MODEL_DIR = Path("web") / "model"
+"""Where ``export-web`` writes the browser model that the demo page loads."""
 
 
 @dataclass(frozen=True)
@@ -50,16 +54,25 @@ class SplitConfig:
 class BaselineConfig:
     """Hyper-parameters of the TF-IDF + logistic-regression baseline.
 
-    ``c`` (inverse regularisation strength) was chosen on the validation split; the
-    validation F1 is flat for values between roughly 16 and 256.
+    ``alpha`` is the L2 regularisation strength (scikit-learn 1.10 replaced ``C`` with it,
+    ``alpha = 1 / C``). It was chosen on the validation split, where F1 is flat for values
+    between roughly 1/256 and 1/16.
     """
 
     ngram_max: int = 2
     min_df: int = 3
     max_df: float = 0.9
-    c: float = 32.0
+    alpha: float = 1 / 32
+    tol: float = 1e-8
+    """Solver tolerance. The data is almost separable, so the optimum is flat and the
+    solver's default tolerance (1e-4) stops before it. At 1e-8 newton-cg reaches the
+    same model as every other solver in about a second."""
     max_iter: int = 1000
     seed: int = 42
+
+    def __post_init__(self) -> None:
+        if self.alpha <= 0:
+            raise ValueError(f"alpha must be positive, got {self.alpha}")
 
 
 @dataclass(frozen=True)
@@ -71,7 +84,7 @@ class TransformerConfig:
     max_length: int = 512
     """Tokens per input, including the special tokens."""
     head_tokens: int = 128
-    """Tokens kept from the start of a long text; the rest of the budget goes to its end."""
+    """Tokens kept from the start of a long text. The rest of the budget goes to its end."""
     epochs: float = 4.0
     batch_size: int = 8
     grad_accum_steps: int = 2
@@ -83,8 +96,8 @@ class TransformerConfig:
     """Stop after this many evaluations (epochs) without a better validation F1."""
     seed: int = 42
     fp16: bool | None = None
-    """Mixed precision; ``None`` enables it whenever a CUDA GPU is used."""
+    """Mixed precision. ``None`` enables it whenever a CUDA GPU is used."""
     max_train_samples: int | None = None
-    """Train on a random subset (for quick experiments); validation/test stay complete."""
+    """Train on a random subset (for quick experiments). Validation/test stay complete."""
     cpu: bool = False
     """Train on the CPU even if a GPU is available."""

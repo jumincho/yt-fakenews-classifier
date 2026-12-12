@@ -26,7 +26,7 @@ __all__ = [
 
 @dataclass(frozen=True)
 class Segment:
-    """A timed piece of transcript text; ``start`` and ``end`` are in seconds."""
+    """A timed piece of transcript text. ``start`` and ``end`` are in seconds."""
 
     start: float
     end: float
@@ -54,7 +54,7 @@ def parse_timestamp(value: str) -> float:
 
 
 def format_timestamp(seconds: float, *, decimal_marker: str = ",") -> str:
-    """Format seconds as ``HH:MM:SS,mmm`` (SRT); pass ``decimal_marker="."`` for WebVTT."""
+    """Format seconds as ``HH:MM:SS,mmm`` (SRT). Pass ``decimal_marker="."`` for WebVTT."""
     if seconds < 0:
         raise ValueError(f"timestamp must be non-negative, got {seconds}")
     total_ms = round(seconds * 1000)
@@ -227,7 +227,7 @@ def chunk_spans(n_words: int, *, max_words: int = 300, overlap: int = 50) -> lis
 
     A text of at most ``max_words`` words is a single window. Longer texts are covered
     by the smallest number of windows of exactly ``max_words`` words such that
-    neighbouring windows share at least ``overlap`` words; the windows are spaced
+    neighbouring windows share at least ``overlap`` words. The windows are spaced
     evenly, the first starts at word 0 and the last ends at the final word. Unlike a
     fixed stride this never produces a short tail window that is mostly overlap.
     """

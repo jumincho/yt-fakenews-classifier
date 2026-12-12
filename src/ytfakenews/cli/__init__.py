@@ -23,7 +23,7 @@ _package_logger = logging.getLogger("ytfakenews")
 
 
 class _LogFormatter(logging.Formatter):
-    """Plain messages for progress; ``warning: ...``/``error: ...`` prefixes otherwise."""
+    """Plain messages for progress. ``warning: ...``/``error: ...`` prefixes otherwise."""
 
     def format(self, record: logging.LogRecord) -> str:
         message = super().format(record)
@@ -49,7 +49,7 @@ def _configure_logging(*, verbose: bool, quiet: bool) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Entry point of the ``ytfakenews`` console script; returns the exit code."""
+    """Entry point of the ``ytfakenews`` console script. Returns the exit code."""
     args = build_parser().parse_args(argv)
     _configure_logging(verbose=args.verbose, quiet=args.quiet)
     try:

@@ -12,7 +12,7 @@ to Fine-Tune BERT for Text Classification?"). Training uses the Hugging Face
 ``Trainer`` with early stopping on validation F1.
 
 The settings are in :class:`ytfakenews.config.TransformerConfig`. Requires the
-``transformer`` extra; torch and transformers are imported lazily, so the rest of the
+``transformer`` extra. Torch and transformers are imported lazily, so the rest of the
 package works without them.
 """
 
@@ -123,7 +123,7 @@ def resolve_device(device: str = "auto") -> Any:
 
 
 class TransformerClassifier:
-    """A fine-tuned sequence-classification model; implements ``Classifier``."""
+    """A fine-tuned sequence-classification model. Implements ``Classifier``."""
 
     backend = "transformer"
 
@@ -263,7 +263,7 @@ def train_transformer(
     ``model_name`` is a Hugging Face Hub id (downloaded on first use) or a local
     directory. A fresh two-way classification head is initialised (an existing head
     of a different size, e.g. from an NLI checkpoint, is replaced). The checkpoint
-    with the best validation F1 is kept; intermediate checkpoints are deleted.
+    with the best validation F1 is kept. Intermediate checkpoints are deleted.
     """
     config = config or TransformerConfig()
     require("torch", extra="transformer")
@@ -317,7 +317,7 @@ def train_transformer(
     trainer.train()
     train_seconds = time.perf_counter() - started
 
-    # The Trainer has reloaded the best checkpoint; score it through the same code
+    # The Trainer has reloaded the best checkpoint. Score it through the same code
     # path that `ytfakenews predict` uses.
     classifier = TransformerClassifier(
         trainer.model,

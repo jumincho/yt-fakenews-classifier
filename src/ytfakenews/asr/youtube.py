@@ -1,7 +1,7 @@
 """Download a video's audio or fetch its captions with yt-dlp.
 
 :func:`_extract_info` is the only function in the package that contacts a video site,
-so tests replace it. yt-dlp supports many sites besides YouTube; the caption handling
+so tests replace it. yt-dlp supports many sites besides YouTube. The caption handling
 follows YouTube's conventions (``-orig`` tracks, machine-translated automatic captions).
 Requires the ``asr`` extra.
 """
@@ -55,7 +55,7 @@ class _YtDlpLogger:
 
 
 def _extract_info(url: str, options: Mapping[str, Any], *, download: bool) -> dict[str, Any]:
-    """Run yt-dlp on one URL; the only function in the package that touches a video site."""
+    """Run yt-dlp on one URL. The only function in the package that touches a video site."""
     yt_dlp = require("yt_dlp", extra="asr")
     params = {
         "quiet": True,
@@ -77,7 +77,7 @@ def _extract_info(url: str, options: Mapping[str, Any], *, download: bool) -> di
 def download_audio(url: str, output_dir: str | Path) -> DownloadedAudio:
     """Download the best audio-only stream of a video into ``output_dir``.
 
-    No post-processing is requested, so yt-dlp does not need ffmpeg; the file keeps the
+    No post-processing is requested, so yt-dlp does not need ffmpeg. The file keeps the
     container YouTube serves (usually ``.webm`` or ``.m4a``), which faster-whisper
     decodes directly.
     """
@@ -103,7 +103,7 @@ def fetch_captions(url: str, *, language: str = "en") -> Transcript:
 
     Manual subtitles are preferred over YouTube's automatic captions, and the exact
     language code over regional variants (``en`` before ``en-GB``). Automatic captions
-    in a language other than the spoken one are machine translations; this is recorded
+    in a language other than the spoken one are machine translations. This is recorded
     in ``details["machine_translated"]``. Rolling automatic captions are de-duplicated
     (see :func:`ytfakenews.text.parse_vtt`).
     """
@@ -126,7 +126,7 @@ def fetch_captions(url: str, *, language: str = "en") -> Transcript:
         }
         if not tracks:
             raise TranscriptionError(
-                f"no {language!r} captions available for {url}; try another --language, "
+                f"no {language!r} captions available for {url}. Try another --language, "
                 "or drop --captions to transcribe the audio with Whisper"
             )
         manual = set(info.get("subtitles") or {})

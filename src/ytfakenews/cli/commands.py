@@ -2,7 +2,7 @@
 
 Every handler returns the exit code. Errors the user can fix raise
 :class:`~ytfakenews.errors.YTFakeNewsError`, which :func:`ytfakenews.cli.main` prints as
-one line; options that contradict each other are reported like any other argument
+one line. Options that contradict each other are reported like any other argument
 error, with the usage and exit code 2. Modules that import pandas, scikit-learn or an
 optional extra are imported inside the handlers, so the CLI starts quickly.
 """
@@ -18,8 +18,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn
 
 from ytfakenews.cli.output import (
+    cues_info,
     describe_transcript,
     format_confusion_matrix,
+    format_cues,
     format_metrics_table,
     format_prediction,
     format_training_metrics,
@@ -33,11 +35,13 @@ from ytfakenews.errors import ModelLoadError, YTFakeNewsError
 if TYPE_CHECKING:
     from ytfakenews.asr import Transcript, TranscriptFiles
     from ytfakenews.models import Classifier
+    from ytfakenews.models.baseline import Cue
     from ytfakenews.predict import Prediction
 
 __all__ = [
     "baseline_config",
     "evaluate",
+    "export_web",
     "predict",
     "run",
     "split_config",
@@ -73,7 +77,11 @@ def split_config(args: argparse.Namespace) -> SplitConfig:
 def baseline_config(args: argparse.Namespace) -> BaselineConfig:
     """The baseline hyper-parameters chosen on the command line."""
     return BaselineConfig(
-        ngram_max=args.ngram_max, min_df=args.min_df, max_df=args.max_df, c=args.c, seed=args.seed
+        ngram_max=args.ngram_max,
+        min_df=args.min_df,
+        max_df=args.max_df,
+        alpha=args.alpha,
+        seed=args.seed,
     )
 
 
@@ -190,15 +198,39 @@ def predict(args: argparse.Namespace) -> int:
     text = _read_input_text(args)
     classifier = load_classifier(args.model, device=args.device)
     prediction = _classify(text, classifier, args)
+    cues = _explain(text, classifier, args)
     if args.json:
-        print_json(
-            {
-                "model": model_info(args.model, classifier.backend),
-                "prediction": prediction.to_dict(),
-            }
+        payload = {
+            "model": model_info(args.model, classifier.backend),
+            "prediction": prediction.to_dict(),
+        }
+        if cues is not None:
+            payload["explanation"] = cues_info(cues)
+        print_json(payload)
+        return 0
+    print(format_prediction(prediction, args.model, classifier.backend))
+    if cues is not None:
+        print(f"\n{format_cues(cues)}")
+    return 0
+
+
+def export_web(args: argparse.Namespace) -> int:
+    """``ytfakenews export-web``"""
+    from ytfakenews.artifacts import read_manifest
+    from ytfakenews.models.baseline import BaselineClassifier
+    from ytfakenews.web import export_web as export
+
+    backend = read_manifest(args.model).backend
+    if backend != BaselineClassifier.backend:
+        raise YTFakeNewsError(
+            f"export-web needs a baseline model, {args.model} is a {backend} model"
         )
-    else:
-        print(format_prediction(prediction, args.model, classifier.backend))
+    classifier = BaselineClassifier.load(args.model)
+    files = export(classifier, args.model, args.output_dir)
+    size = sum(path.stat().st_size for path in files)
+    print(f"Wrote the browser model to {args.output_dir.as_posix()} ({size / 1e6:.1f} MB)")
+    for path in files:
+        print(f"  {path.as_posix()}")
     return 0
 
 
@@ -226,16 +258,18 @@ def run(args: argparse.Namespace) -> int:
             f"see {files.json.as_posix()}"
         )
     prediction = _classify(transcript.text, classifier, args)
+    cues = _explain(transcript.text, classifier, args)
     if args.json:
-        print_json(
-            {
-                "source": args.source,
-                "video": asdict(transcript.video) if transcript.video else None,
-                "transcript": transcript_info(transcript, files),
-                "model": model_info(args.model, classifier.backend),
-                "prediction": prediction.to_dict(),
-            }
-        )
+        payload = {
+            "source": args.source,
+            "video": asdict(transcript.video) if transcript.video else None,
+            "transcript": transcript_info(transcript, files),
+            "model": model_info(args.model, classifier.backend),
+            "prediction": prediction.to_dict(),
+        }
+        if cues is not None:
+            payload["explanation"] = cues_info(cues)
+        print_json(payload)
         return 0
     if transcript.video:
         print(f"Video:      {transcript.video.title or transcript.video.id}")
@@ -243,10 +277,28 @@ def run(args: argparse.Namespace) -> int:
             print(f"            {transcript.video.url}")
     print(f"{describe_transcript(transcript)} -> {files.txt.as_posix()}\n")
     print(format_prediction(prediction, args.model, classifier.backend))
+    if cues is not None:
+        print(f"\n{format_cues(cues)}")
     return 0
 
 
 # -------------------------------------------------------------------------- helpers
+
+
+def _explain(
+    text: str, classifier: Classifier, args: argparse.Namespace
+) -> dict[str, list[Cue]] | None:
+    """The cues asked for with ``--explain N``, or ``None`` without it."""
+    from ytfakenews.models.baseline import BaselineClassifier
+    from ytfakenews.text import clean_text
+
+    if not args.explain:
+        return None
+    if not isinstance(classifier, BaselineClassifier):
+        raise YTFakeNewsError(
+            f"--explain needs a baseline model, {args.model} is a {classifier.backend} model"
+        )
+    return classifier.explain(clean_text(text), args.explain)
 
 
 def _check_chunking(args: argparse.Namespace) -> None:
@@ -259,7 +311,7 @@ def _check_chunking(args: argparse.Namespace) -> None:
 
 def _check_transcription_options(args: argparse.Namespace) -> None:
     if args.captions and args.translate:
-        _usage_error(args, "--translate applies to Whisper; it cannot be combined with --captions")
+        _usage_error(args, "--translate applies to Whisper. It cannot be combined with --captions")
 
 
 def _read_input_text(args: argparse.Namespace) -> str:

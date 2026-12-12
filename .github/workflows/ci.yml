@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.12", "3.13"]
+        python-version: ["3.11", "3.13", "3.15"]
     steps:
       - uses: actions/checkout@v7
 
@@ -28,6 +28,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: pyproject.toml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
 
       - name: Install the package with development tools
         run: python -m pip install -e ".[dev]"
@@ -45,7 +49,7 @@ jobs:
         run: pytest
 
       - name: Reproduce the baseline on the bundled dataset
-        if: matrix.python-version == '3.12'
+        if: matrix.python-version == '3.13'
         run: |
           ytfakenews train baseline --output-dir models/baseline --seed 42
           ytfakenews evaluate --model models/baseline --chunked --json \
@@ -57,22 +61,28 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Check the browser engine against Python on every test article
+        if: matrix.python-version == '3.13'
+        env:
+          YTFAKENEWS_WEB_MODEL: models/baseline
+        run: pytest tests/test_web.py
+
       - name: Upload baseline metrics
-        if: matrix.python-version == '3.12'
+        if: matrix.python-version == '3.13'
         uses: actions/upload-artifact@v7
         with:
           name: baseline-metrics
           path: models/baseline/*.json
 
   lowest-versions:
-    name: Oldest supported dependencies (Python 3.10)
+    name: Oldest supported dependencies (Python 3.11)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Install the lowest versions that pyproject.toml allows
         run: |
@@ -90,7 +100,7 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           # Hashing the workflow too gives this job its own cache (it holds torch).
           cache-dependency-path: |

@@ -2,10 +2,10 @@
 
 A backend turns texts into P(FAKE). Two are available:
 
-- ``baseline`` (:mod:`ytfakenews.models.baseline`): TF-IDF + logistic regression; trains
+- ``baseline`` (:mod:`ytfakenews.models.baseline`): TF-IDF + logistic regression. Trains
   in seconds on a CPU.
 - ``transformer`` (:mod:`ytfakenews.models.transformer`): a fine-tuned transformer
-  encoder, multilingual XLM-RoBERTa by default; needs the ``transformer`` extra.
+  encoder, multilingual XLM-RoBERTa by default. Needs the ``transformer`` extra.
 
 Each backend trains into a model directory whose ``manifest.json`` names the backend
 (see :mod:`ytfakenews.artifacts`), so :func:`load_classifier` opens a directory of either
