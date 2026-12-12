@@ -216,15 +216,16 @@ def predict(args: argparse.Namespace) -> int:
 
 def export_web(args: argparse.Namespace) -> int:
     """``ytfakenews export-web``"""
-    from ytfakenews.models import load_classifier
+    from ytfakenews.artifacts import read_manifest
     from ytfakenews.models.baseline import BaselineClassifier
     from ytfakenews.web import export_web as export
 
-    classifier = load_classifier(args.model)
-    if not isinstance(classifier, BaselineClassifier):
+    backend = read_manifest(args.model).backend
+    if backend != BaselineClassifier.backend:
         raise YTFakeNewsError(
-            f"export-web needs a baseline model, {args.model} is a {classifier.backend} model"
+            f"export-web needs a baseline model, {args.model} is a {backend} model"
         )
+    classifier = BaselineClassifier.load(args.model)
     files = export(classifier, args.model, args.output_dir)
     size = sum(path.stat().st_size for path in files)
     print(f"Wrote the browser model to {args.output_dir.as_posix()} ({size / 1e6:.1f} MB)")

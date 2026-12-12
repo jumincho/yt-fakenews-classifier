@@ -5,9 +5,9 @@ build-backend = "hatchling.build"
 [project]
 name = "ytfakenews"
 dynamic = ["version"]
-description = "Transcribe YouTube videos and classify the transcript as REAL or FAKE news."
+description = "Score how much a YouTube video's transcript reads like fake news, with a model you can inspect."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Jumin Cho" }]
@@ -30,10 +30,11 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Topic :: Text Processing :: Linguistic",
   "Typing :: Typed",
@@ -99,7 +100,7 @@ xfail_strict = true
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]

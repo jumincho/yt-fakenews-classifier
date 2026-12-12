@@ -6,8 +6,9 @@ reads to reproduce :class:`~ytfakenews.models.baseline.BaselineClassifier` exact
 including the transcript cleanup and chunking of :mod:`ytfakenews.predict`.
 
 ``model.json``
-    Format version, tokenizer settings, intercept, chunking defaults, the model's
-    metrics and the SHA-256 of the two other files.
+    Format version, tokenizer settings, the HTML entity tables of :func:`html.unescape`,
+    intercept, chunking defaults, the model's metrics and the SHA-256 of the two other
+    files.
 ``vocab.txt``
     One n-gram per line, in feature order.
 ``weights.bin``
@@ -19,6 +20,8 @@ The test suite checks that the browser engine and the Python package agree.
 from __future__ import annotations
 
 import hashlib
+import html
+import html.entities
 import json
 import sys
 import unicodedata
@@ -47,14 +50,28 @@ def _combining_ranges() -> list[list[int]]:
     scikit-learn drops every character whose canonical combining class is not zero.
     JavaScript has no way to ask for that class, so the ranges travel with the model.
     """
+    return _ranges([c for c in range(sys.maxunicode + 1) if unicodedata.combining(chr(c))])
+
+
+def _ranges(codes: list[int]) -> list[list[int]]:
     ranges: list[list[int]] = []
-    for code in range(sys.maxunicode + 1):
-        if unicodedata.combining(chr(code)):
-            if ranges and ranges[-1][1] == code - 1:
-                ranges[-1][1] = code
-            else:
-                ranges.append([code, code])
+    for code in sorted(codes):
+        if ranges and ranges[-1][1] == code - 1:
+            ranges[-1][1] = code
+        else:
+            ranges.append([code, code])
     return ranges
+
+
+def _html_tables() -> dict[str, Any]:
+    """What :func:`html.unescape` needs, so the browser decodes entities the same way."""
+    invalid_codepoints: set[int] = html._invalid_codepoints  # type: ignore[attr-defined]
+    invalid_charrefs: dict[int, str] = html._invalid_charrefs  # type: ignore[attr-defined]
+    return {
+        "named": html.entities.html5,
+        "invalid_charrefs": {str(code): text for code, text in invalid_charrefs.items()},
+        "invalid_codepoints": _ranges(list(invalid_codepoints)),
+    }
 
 
 def _check_vectorizer(tfidf: Any) -> None:
@@ -128,6 +145,7 @@ def export_web(
             "combining": _combining_ranges(),
             "unicode_version": unicodedata.unidata_version,
         },
+        "html": _html_tables(),
         "defaults": {
             "chunk_words": DEFAULT_CHUNK_WORDS,
             "overlap": DEFAULT_OVERLAP,
