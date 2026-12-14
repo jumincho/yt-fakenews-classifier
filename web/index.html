@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yt-fakenews-classifier demo</title>
+  <meta name="description" content="Paste a YouTube transcript and see how much it reads like fake news, scored in your browser by a model you can inspect.">
+  <meta property="og:title" content="yt-fakenews-classifier demo">
+  <meta property="og:description" content="Score a YouTube transcript in your browser and see which words moved the score.">
+  <meta name="theme-color" content="#1d2430">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Silkscreen&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="bar__name" href="https://github.com/jumincho/yt-fakenews-classifier">yt-fakenews-classifier</a>
+    <nav class="bar__nav" aria-label="Page">
+      <a href="#model" data-i18n="navModel">The model</a>
+      <a href="https://github.com/jumincho/yt-fakenews-classifier" data-i18n="navSource">Source</a>
+      <button class="lang" type="button" id="lang" aria-label="Language">한국어</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1 data-i18n="title">Does this transcript sound like fake news?</h1>
+      <p class="lede" data-i18n="lede">Paste what a YouTube video says, or drop its caption file. A model trained on six thousand news articles from 2016 scores how much it reads like the FAKE half of them. It runs in your browser, so nothing you paste leaves this page.</p>
+    </section>
+
+    <section class="bench" aria-label="Classifier">
+      <div class="tv" id="tv-wrap">
+        <div class="tv__bezel">
+          <canvas id="tv" width="320" height="180" role="img" aria-label="Verdict screen"></canvas>
+          <div class="tv__glass" aria-hidden="true"></div>
+        </div>
+        <p class="tv__live" id="verdict-text" aria-live="polite"></p>
+        <div class="threshold">
+          <label for="threshold" data-i18n="threshold">Label FAKE from P(fake)</label>
+          <input type="range" id="threshold" min="0.05" max="0.95" step="0.01" value="0.5">
+          <output id="threshold-value" for="threshold">0.50</output>
+        </div>
+      </div>
+
+      <div class="input">
+        <div class="input__head">
+          <label for="transcript" class="input__label" data-i18n="transcript">Transcript</label>
+          <div class="samples">
+            <button type="button" data-sample="local_news" data-i18n="sampleLocal">Local news sample</button>
+            <button type="button" data-sample="sensational" data-i18n="sampleSensational">Sensational sample</button>
+            <button type="button" id="open-file" data-i18n="openFile">Open a caption file</button>
+            <input type="file" id="file" accept=".srt,.vtt,.txt,text/plain" hidden>
+          </div>
+        </div>
+        <textarea id="transcript" spellcheck="false" data-i18n-placeholder="placeholder" placeholder="Paste a transcript here, or drop an .srt, .vtt or .txt file onto this box."></textarea>
+        <p class="input__meta" id="meta"></p>
+      </div>
+    </section>
+
+    <section class="chunks" id="chunks-section" hidden>
+      <h2 data-i18n="chunksTitle">Score along the transcript</h2>
+      <p class="note" data-i18n="chunksNote">Long transcripts are scored in overlapping 300-word windows and the verdict is their mean, so one loud passage counts only as much as its length.</p>
+      <ol class="strip" id="strip"></ol>
+    </section>
+
+    <section class="reading" id="reading-section" hidden>
+      <h2 data-i18n="readingTitle">Which words moved the score</h2>
+      <p class="note" data-i18n="readingNote">Red words pushed the whole text towards FAKE and blue words towards REAL. The stronger the colour, the bigger the push. Hover or focus a word to see its weight.</p>
+      <div class="reading__grid">
+        <div class="caption" id="caption" tabindex="0"></div>
+        <div class="cues">
+          <div>
+            <h3 class="cues__fake" data-i18n="towardsFake">Towards FAKE</h3>
+            <ol id="cues-fake"></ol>
+          </div>
+          <div>
+            <h3 class="cues__real" data-i18n="towardsReal">Towards REAL</h3>
+            <ol id="cues-real"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="model" id="model">
+      <h2 data-i18n="modelTitle">The model behind the screen</h2>
+      <div class="model__grid">
+        <div>
+          <p data-i18n="modelBody">TF-IDF over word unigrams and bigrams feeds a logistic regression. It was trained on the public fake_or_real_news dataset: English articles, mostly on US politics around the 2016 election, each labelled REAL or FAKE as a whole.</p>
+          <table class="metrics" id="metrics">
+            <caption data-i18n="metricsCaption">Held-out test articles</caption>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div>
+          <h3 data-i18n="learnedTitle">What it learned to look for</h3>
+          <p data-i18n="learnedBody">Its strongest cues are dates, phrasing and leftovers of the websites the articles were collected from. They say where and when a text was published, not whether it is true.</p>
+          <div class="learned">
+            <ul id="learned-fake" class="learned__fake"></ul>
+            <ul id="learned-real" class="learned__real"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="caveat">
+        <h3 data-i18n="caveatTitle">Read FAKE as a style signal</h3>
+        <p data-i18n="caveatBody">A FAKE label means the text resembles the FAKE articles of 2016. It is not a fact check, short texts lean towards FAKE, and transcripts are spoken language the model never saw in training. Please do not publish or act on a label as a claim that a video is false.</p>
+      </div>
+      <div class="cli">
+        <h3 data-i18n="cliTitle">Run it on a real video</h3>
+        <p data-i18n="cliBody">The Python package downloads the audio, transcribes it with Whisper and scores it the same way.</p>
+<pre><code>git clone https://github.com/jumincho/yt-fakenews-classifier.git
+cd yt-fakenews-classifier
+pip install -e ".[asr]"
+ytfakenews train baseline
+ytfakenews run "https://www.youtube.com/watch?v=VIDEO_ID" --explain</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><span data-i18n="footLicense">MIT License.</span> <a href="https://github.com/jumincho/yt-fakenews-classifier" data-i18n="footSource">Source and model card on GitHub</a></p>
+  </footer>
+</body>
+</html>

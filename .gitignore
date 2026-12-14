@@ -1,0 +1,45 @@
+# Trained models, pipeline outputs and training checkpoints
+/models/
+/outputs/
+
+# Downloaded or converted media
+*.mp3
+*.m4a
+*.opus
+*.ogg
+*.wav
+*.flac
+*.webm
+*.mp4
+*.mkv
+*.part
+*.ytdl
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+venv/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Browser demo: the exported model and the built site
+/web/model/
+/_site/
