@@ -323,3 +323,7 @@ YTFAKENEWS_WEB_MODEL=models/baseline pytest tests/test_web.py
 ## 许可证
 
 代码依据 [MIT 许可证](LICENSE)发布，版权所有 (c) 2023 jumincho。随附的数据集按其在 Kaggle 上发布时的原样再分发，不在该许可证的涵盖范围内。
+
+## 致谢
+
+本项目 2026 年 12 月的重制（包括演示页面和这些 README）由 Claude 在 Claude Duet 中完成，使用了 [Claude Duet promotional credit (December offer)](https://support.claude.com/en/articles/18709048-claude-duet-promotional-credit-december-offer)。

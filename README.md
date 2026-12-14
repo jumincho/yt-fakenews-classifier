@@ -433,3 +433,8 @@ against Python on every test article, tests the oldest dependency versions that
 
 The code is released under the [MIT License](LICENSE), copyright (c) 2023 jumincho. The bundled
 dataset is redistributed as published on Kaggle and is not covered by that license.
+
+## Credits
+
+The December 2026 remake of this project, including the demo page and these READMEs, was done
+by Claude in Claude Duet, using the [Claude Duet promotional credit (December offer)](https://support.claude.com/en/articles/18709048-claude-duet-promotional-credit-december-offer).

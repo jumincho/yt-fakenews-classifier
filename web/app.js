@@ -9,7 +9,10 @@ const textarea = $("#transcript");
 const thresholdInput = $("#threshold");
 const MAX_RENDERED_WORDS = 8000;
 
-let lang = localStorage.getItem("lang") || (navigator.language.startsWith("ko") ? "ko" : "en");
+// The page starts in English. A language picked with the switch is kept under this page's own
+// key. The demos on this site used to share the key "lang", which is no longer read.
+const LANG_KEY = "yt-fakenews-classifier.language";
+let lang = savedLanguage() ?? "en";
 let model = null;
 let result = null;
 let screen = null;
@@ -18,6 +21,15 @@ let loadState = { kind: "loading", fraction: null };
 const t = () => STRINGS[lang];
 
 // ----------------------------------------------------------------------- language
+
+function savedLanguage() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    return saved === "ko" || saved === "en" ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 function applyLanguage() {
   document.documentElement.lang = lang;
@@ -35,7 +47,11 @@ function applyLanguage() {
 
 $("#lang").addEventListener("click", () => {
   lang = lang === "en" ? "ko" : "en";
-  localStorage.setItem("lang", lang);
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    // Storage can be off in private windows. The choice then lasts for this visit only.
+  }
   applyLanguage();
 });
 

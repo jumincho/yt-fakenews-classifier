@@ -323,3 +323,7 @@ YTFAKENEWS_WEB_MODEL=models/baseline pytest tests/test_web.py
 ## ライセンス
 
 コードは [MIT ライセンス](LICENSE)のもとで公開されています（copyright (c) 2023 jumincho）。同梱のデータセットは Kaggle で公開されているとおりに再配布しており、このライセンスの対象ではありません。
+
+## クレジット
+
+2026 年 12 月のリメイク（デモページとこれらの README を含む）は Claude が Claude Duet で行い、[Claude Duet promotional credit (December offer)](https://support.claude.com/en/articles/18709048-claude-duet-promotional-credit-december-offer) を利用しました。
